@@ -1,25 +1,37 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, TextInput, FlatList, Share } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  Share,
+  FlatList,
+} from 'react-native';
 
 export default function App() {
-  const [likes, setLikes] = useState(120);
-  const [isLiked, setIsLiked] = useState(false);
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [videos, setVideos] = useState([
-    { id: '1', title: 'Jholok Official First Clip' },
-    { id: '2', title: 'Trending Short Video' },
-  ]);
-  const [newTitle, setNewTitle] = useState('');
+  const [likes, setLikes] = useState(0);
+  const [liked, setLiked] = useState(false);
+  const [following, setFollowing] = useState(false);
+  const [videos, setVideos] = useState(['শর্ট ভিডিও #1']);
 
   const handleLike = () => {
-    setIsLiked(!isLiked);
-    setLikes(isLiked ? likes - 1 : likes + 1);
+    if (liked) {
+      setLiked(false);
+      setLikes(likes - 1);
+    } else {
+      setLiked(true);
+      setLikes(likes + 1);
+    }
+  };
+
+  const handleFollow = () => {
+    setFollowing(!following);
   };
 
   const handleShare = async () => {
     try {
       await Share.share({
-        message: 'Check out Jholok Official short video app!',
+        message: 'ঝলক অফিশিয়াল - নতুন শর্ট ভিডিও প্ল্যাটফর্ম দেখুন!',
       });
     } catch (error) {
       console.log(error.message);
@@ -27,63 +39,134 @@ export default function App() {
   };
 
   const handleUpload = () => {
-    if (newTitle.trim() === '') return;
-    setVideos([{ id: Date.now().toString(), title: newTitle }, ...videos]);
-    setNewTitle('');
+    const nextNumber = videos.length + 1;
+    setVideos([...videos, `শর্ট ভিডিও #${nextNumber}`]);
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Jholok Official</Text>
+      <Text style={styles.title}>ঝলক অফিশিয়াল</Text>
+      <Text style={styles.creatorText}>
+        মোট ভিডিও: {videos.length} টি • @jholok_creator
+      </Text>
 
-      <View style={styles.actionRow}>
-        <TouchableOpacity style={styles.btn} onPress={handleLike}>
-          <Text style={styles.btnText}>{isLiked ? 'Liked' : 'Like'} ({likes})</Text>
+      <FlatList
+        data={videos}
+        keyExtractor={(item, index) => index.toString()}
+        style={styles.list}
+        renderItem={({ item }) => (
+          <View style={styles.videoCard}>
+            <Text style={styles.videoText}>{item}</Text>
+          </View>
+        )}
+      />
+
+      <View style={styles.btnRow}>
+        <TouchableOpacity style={styles.likeBtn} onPress={handleLike}>
+          <Text style={styles.btnText}>
+            {liked ? '❤️ Liked' : '🤍 Like'} ({likes})
+          </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.btn} onPress={() => setIsFollowing(!isFollowing)}>
-          <Text style={styles.btnText}>{isFollowing ? 'Following' : 'Follow'}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.btn} onPress={handleShare}>
-          <Text style={styles.btnText}>Share</Text>
+        <TouchableOpacity
+          style={[styles.followBtn, following && styles.followingBtn]}
+          onPress={handleFollow}
+        >
+          <Text style={styles.btnText}>
+            {following ? '✓ Following' : '+ Follow'}
+          </Text>
         </TouchableOpacity>
       </View>
 
-      <View style={styles.uploadBox}>
-        <TextInput
-          style={styles.input}
-          placeholder="New video title..."
-          value={newTitle}
-          onChangeText={setNewTitle}
-        />
+      <View style={styles.btnRow}>
+        <TouchableOpacity style={styles.shareBtn} onPress={handleShare}>
+          <Text style={styles.btnText}>↗ Share</Text>
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.uploadBtn} onPress={handleUpload}>
           <Text style={styles.btnText}>+ Upload</Text>
         </TouchableOpacity>
       </View>
-
-      <FlatList
-        data={videos}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.videoCard}>
-            <Text style={styles.videoTitle}>{item.title}</Text>
-          </View>
-        )}
-      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, paddingTop: 50, backgroundColor: '#fff' },
-  header: { fontSize: 24, fontWeight: 'bold', marginBottom: 16 },
-  actionRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
-  btn: { backgroundColor: '#111', paddingVertical: 10, paddingHorizontal: 14, borderRadius: 8 },
-  btnText: { color: '#fff', fontWeight: 'bold' },
-  uploadBox: { flexDirection: 'row', marginBottom: 16 },
-  input: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 8, paddingHorizontal: 10, marginRight: 8 },
-  uploadBtn: { backgroundColor: '#e11d48', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 8 },
-  videoCard: { padding: 14, borderWidth: 1, borderColor: '#eee', borderRadius: 8, marginBottom: 10 },
-  videoTitle: { fontSize: 16 },
+  container: {
+    flex: 1,
+    backgroundColor: '#111827',
+    paddingTop: 50,
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#ffffff',
+    textAlign: 'center',
+  },
+  creatorText: {
+    fontSize: 14,
+    color: '#9ca3af',
+    textAlign: 'center',
+    marginTop: 6,
+    marginBottom: 16,
+  },
+  list: {
+    flex: 1,
+    marginBottom: 16,
+  },
+  videoCard: {
+    backgroundColor: '#1f2937',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 10,
+  },
+  videoText: {
+    color: '#f9fafb',
+    fontSize: 16,
+  },
+  btnRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 10,
+  },
+  likeBtn: {
+    flex: 1,
+    backgroundColor: '#ef4444',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  followBtn: {
+    flex: 1,
+    backgroundColor: '#3b82f6',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  followingBtn: {
+    backgroundColor: '#10b981',
+  },
+  shareBtn: {
+    flex: 1,
+    backgroundColor: '#6366f1',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  uploadBtn: {
+    flex: 1,
+    backgroundColor: '#f59e0b',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  btnText: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
 });
+    
